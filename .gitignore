@@ -1,7 +1,3 @@
-# Auto-generated PowerShell folders:
-**/Modules
-**/Scripts
-
 # Environment variables:
 .env
 
@@ -9,4 +5,4 @@
 history.txt
 history.txt.bak*
 history.sqlite3*
-data/
+directory-visits.db*

@@ -4,11 +4,12 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 ## Features
 
-- 📂 Jump to visited directories with `z`, a replica of [zoxide](https://github.com/ajeetdsouza/zoxide).
+- 📂 Jump to visited directories with `z`, a replica of [zoxide](https://github.com/ajeetdsouza/zoxide): frecency ranking, terms matched in order with the last one in the last folder name.
 - 💡 Tab completion for Git and `pnpm run` scripts.
-- ⌨️ Windows-style editing shortcuts and prefix history search.
-- 🕘 History capped at 10,000 entries, skipping commands prefixed with a space.
-- 🌿 posh-git style prompt with the branch, upstream status and change counts.
+- ⌨️ Windows-style editing shortcuts.
+- 🕘 History capped at 10,000 entries.
+- 🌿 posh-git style prompt with the branch, upstream status, change counts and operation in progress (rebase, merge…).
+- 🚀 Short banner showing only the startup time.
 - 🔄 Restart Nushell with a freshly loaded config using `reload`.
 - 📋 File and terminal utilities: `x` (alias of `start`), `copy-to-clipboard`, `all-text-content`, `colors`.
 
@@ -34,4 +35,4 @@ Run these commands in Nushell from the profile directory.
 | Command | Purpose |
 | --- | --- |
 | `nu -n -c 'nu-check --debug config.nu'` | Check that the full profile parses and loads. |
-| `nu -n tests/run.nu` | Run the unit tests. |
+| `nu -n tests/run.nu [filter]` | Run the tests, or only those whose file or name contains `filter`. |

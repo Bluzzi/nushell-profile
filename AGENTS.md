@@ -1,16 +1,44 @@
 # Agent guidelines
 
-## Commands
+## Layout
 
-- Each user-facing command lives in its own file, `commandes/<command-name>.nu`, named exactly after the command.
-- The file exports the command as `main`, so `use commandes/<command-name>.nu` in `config.nu` exposes it under the file's name. Never import a command file with `*`.
-- Helpers used only by that command stay private (no `export`) in the same file. Helpers that tests need may be exported under their own name.
-- Nushell cannot export an alias as `main`, so write aliases as a `main` command that calls the target (see `commandes/x.nu`).
-- When adding, renaming or removing a command, update `config.nu`, the README features list and `tests/run.nu`.
+| Path | Holds |
+| --- | --- |
+| `config.nu` | Entry point: imports the commands, then sources the settings. |
+| `commands/<name>.nu` | One user-facing command, named exactly after the file. |
+| `modules/<name>.nu` | Logic the settings call (prompt, completers). Never imported into the shell. |
+| `settings/<area>.nu` | One area of `$env.config` (banner, completions, history, keybindings, prompt), sourced by `config.nu`. |
+| `<file>.test.nu` | Tests of `<file>.nu`, next to it. |
+| `tests/` | The test runner and helpers shared by test files. |
+
+## Commands and modules
+
+- Each file in `commands/` and `modules/` exports its entry point as `main`, so callers get it under the file's name.
+- Import only what you call. `config.nu` uses `use commands/<name>.nu [main]`, and settings import a module inside the closure that calls it (`{|| use ../modules/git-prompt.nu; git-prompt }`). A plain `use` would add every exported helper to the shell as a subcommand (`z track-visit`), and `use … *` would add them as top-level commands.
+- Thanks to that rule, exporting a helper is harmless: export it when a test or another file needs it, keep it private otherwise.
+- Startup side effects that belong to a command, such as hooks, go in its file's `export-env` block, which runs when `config.nu` imports it (see `commands/z.nu`).
+- Nushell cannot export an alias as `main`, so write aliases as a `main` command that calls the target (see `commands/x.nu`).
+- When adding, renaming or removing a command, update `config.nu`, the README features list and its `.test.nu` file.
+
+## Settings
+
+- Set only what differs from Nushell's defaults. Check a default with `nu -n -c '$env.config.<path>'`.
+- Settings files are sourced into the user's scope, so they must not define variables or commands: assign `$env.config` directly.
+
+## Tests
+
+- A test is a command marked `@test` (from `use std/testing *`) in a `.test.nu` file. Name it in kebab-case, starting with the command or module it tests.
+- `tests/run.nu` runs each test in its own Nushell process, from a fresh temporary directory that also holds `$nu.data-dir`, then deletes it. So tests create their fixtures with relative paths, never clean up, and cannot touch the real profile data.
+- Never let a test change the user's machine outside that directory: no real clipboard, no launched application.
+- Git-based tests build their repositories with `make-repo` and run Git through `git-test` from `tests/helpers.nu`.
+
+## Conventions
+
+- Code, comments and documentation are in English.
 
 ## Checks
 
 Run from the profile directory:
 
 - `nu -n -c 'nu-check --debug config.nu'` checks that the profile loads.
-- `nu -n tests/run.nu` runs the tests.
+- `nu -n tests/run.nu [filter]` runs the tests, or only those whose file or name contains `filter`.

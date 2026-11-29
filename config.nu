@@ -1,12 +1,12 @@
-use commandes/all-text-content.nu
-use commandes/colors.nu
-use commandes/copy-to-clipboard.nu
-use commandes/reload.nu
-use commandes/x.nu
-use commandes/z.nu
+use commands/all-text-content.nu [main]
+use commands/colors.nu [main]
+use commands/copy-to-clipboard.nu [main]
+use commands/reload.nu [main]
+use commands/x.nu [main]
+use commands/z.nu [main]
 
+source settings/banner.nu
+source settings/completions.nu
 source settings/history.nu
 source settings/keybindings.nu
-source settings/navigation.nu
-source settings/completions.nu
 source settings/prompt.nu

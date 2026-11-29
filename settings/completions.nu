@@ -1,7 +1,12 @@
-use pnpm-completions.nu *
-use git-completions.nu complete-git
+$env.config.completions.partial = false
 
+# Completers that need the whole command line, keyed by command name.
 $env.config.completions.external.completer = {|place|
-    let command = ($place.command.0? | default '' | path basename | str lowercase)
-    if $command in ['git' 'git.exe'] { complete-git $place.command }
+    use ../modules/git-completions.nu
+    use ../modules/pnpm-completions.nu
+    match ($place.command.0? | default '' | path parse | get stem | str lowercase) {
+        git => { git-completions $place.command }
+        pnpm => { pnpm-completions $place.command }
+        _ => null
+    }
 }

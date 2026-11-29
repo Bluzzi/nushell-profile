@@ -1,7 +1,6 @@
-# Windows-style editing shortcuts layered over the Emacs edit mode.
-# Ctrl+C and Ctrl+V stay with the terminal: this Nushell build has no
-# system clipboard support, and Ctrl+C must keep interrupting commands.
-let windows_keybindings = [
+# Windows-style editing shortcuts. Ctrl+C keeps interrupting commands, and Ctrl+V
+# stays with the terminal because this Nushell build lacks the system-clipboard feature.
+$env.config.keybindings ++= ([
     [name modifier keycode event];
     [select_all control char_a { edit: SelectAll }]
     [undo control char_z { edit: Undo }]
@@ -14,10 +13,4 @@ let windows_keybindings = [
     [select_word_right control_shift right { edit: MoveWordRight, select: true }]
     [select_to_line_start shift home { edit: MoveToLineStart, select: true }]
     [select_to_line_end shift end { edit: MoveToLineEnd, select: true }]
-] | insert mode [emacs]
-
-$env.config.keybindings = (
-    $env.config.keybindings
-    | where {|binding| $binding.name? not-in $windows_keybindings.name }
-    | append $windows_keybindings
-)
+] | insert mode [emacs])
