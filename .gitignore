@@ -1,0 +1,15 @@
+# Auto-generated PowerShell folders:
+**/Modules
+**/Scripts
+
+# Environment variables:
+.env
+
+# PostgreSQL backups:
+**/PostgresBackups
+
+# Nushell session data:
+history.txt
+history.txt.bak*
+history.sqlite3*
+directory-visits.db*
