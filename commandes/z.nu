@@ -1,6 +1,6 @@
-def database-path [] {
-    $env.NU_PROFILE_Z_DB? | default ($nu.data-dir | path join 'directory-visits.db')
-}
+const database = (path self | path dirname | path dirname | path join data directory-visits.db)
+
+def database-path [] { $database }
 
 def visit-db [file: path] {
     let existing = (try { open $file } catch { null })

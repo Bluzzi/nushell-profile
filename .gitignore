@@ -5,11 +5,8 @@
 # Environment variables:
 .env
 
-# PostgreSQL backups:
-**/PostgresBackups
-
 # Nushell session data:
 history.txt
 history.txt.bak*
 history.sqlite3*
-directory-visits.db*
+data/

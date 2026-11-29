@@ -4,12 +4,24 @@ use ../commandes/git-stats.nu [main summarize-numstat]
 use ../commandes/git-commits.nu
 use ../commandes/git-branches.nu
 use ../commandes/git-first-commit.nu
-use ../commandes/postgres.nu backup-files
 use ../commandes/reset-usb-disk.nu usb-reset-plan
-use ../commandes/z.nu [main ranked-dirs track-visit]
 source ../settings/completions.nu
 
 const repository = (path self | path dirname | path dirname)
+
+# Copy the profile so z writes its database under the copy's data folder.
+def copy-profile [temp: directory, name: string] {
+    let profile = ($temp | path join $name)
+    mkdir $profile
+    cp ($repository | path join config.nu) $profile
+    for folder in [commandes settings] {
+        let destination = ($profile | path join $folder)
+        mkdir $destination
+        cd ($repository | path join $folder)
+        for file in (glob --no-dir '*.nu') { cp $file $destination }
+    }
+    $profile
+}
 
 def check-text [temp: directory] {
     let folder = ($temp | path join 'text [fixture]')
@@ -44,11 +56,15 @@ def check-text [temp: directory] {
 }
 
 def check-navigation [temp: directory] {
+    let profile = (copy-profile $temp navigation-profile)
     let old = ($temp | path join 'older project')
     let recent = ($temp | path join 'recent project')
     let gone = ($temp | path join 'missing project')
     mkdir $old $recent $gone
-    $env.NU_PROFILE_Z_DB = ($temp | path join 'visits.db')
+    r#'use std/assert
+use commandes/z.nu [main ranked-dirs track-visit]
+
+def main [old: string, recent: string, gone: string] {
     for _ in 1..3 { track-visit $old 2026-11-10T00:00:00Z }
     track-visit $recent 2026-11-21T23:30:00Z
     track-visit $gone 2026-11-21T23:59:00Z
@@ -62,17 +78,22 @@ def check-navigation [temp: directory] {
     z recent project
     assert equal (pwd) $recent
     assert error { z 'an unknown directory' }
+}'# | save ($profile | path join check-navigation.nu)
+    let result = (^$nu.current-exe -n ($profile | path join check-navigation.nu) $old $recent $gone | complete)
+    assert equal $result.exit_code 0 $result.stderr
+    assert (($profile | path join data directory-visits.db) | path exists)
 }
 
 def check-concurrent-visits [temp: directory] {
-    $env.NU_PROFILE_Z_DB = ($temp | path join 'concurrent-visits.db')
+    let profile = (copy-profile $temp concurrent-profile)
     let executable = $nu.current-exe
-    let module_path = ($repository | path join commandes z.nu | to nuon)
+    let module_path = ($profile | path join commandes z.nu | to nuon)
     let command = $"use ($module_path) track-visit; track-visit ."
     cd $temp
     let results = (1..8 | par-each { ^$executable -n -c $command | complete })
     for result in $results { assert equal $result.exit_code 0 $result.stderr }
-    assert equal (ranked-dirs [] | get visits) [8]
+    let visits = (open ($profile | path join data directory-visits.db) | query db 'SELECT visits FROM visits')
+    assert equal ($visits | get visits) [8]
 }
 
 def check-pnpm [temp: directory] {
@@ -170,33 +191,9 @@ def check-usb [] {
     assert error { usb-reset-plan [($disk | update IsOffline true)] 7 USB fast }
 }
 
-def check-backup-discovery [temp: directory] {
-    let current = ($temp | path join current)
-    let legacy = ($temp | path join old PostgresBackups)
-    mkdir $current $legacy
-    $env.NU_PROFILE_POSTGRES_BACKUPS = $current
-    $env.NU_PROFILE_LEGACY_POSTGRES_BACKUPS = $legacy
-    let dump = ($legacy | path join 'existing.dump')
-    'fake dump' | save $dump
-    '' | save ($current | path join 'stopped.dump.partial')
-    let backups = (backup-files)
-    assert ($dump in $backups)
-    assert (($current | path join 'stopped.dump.partial') not-in $backups)
-}
-
 def check-startup [temp: directory] {
-    let profile = ($temp | path join profile)
-    mkdir $profile
-    cp ($repository | path join config.nu) $profile
-    for folder in [commandes settings] {
-        let destination = ($profile | path join $folder)
-        mkdir $destination
-        cd ($repository | path join $folder)
-        for file in (glob --no-dir '*.nu') { cp $file $destination }
-    }
-
+    let profile = (copy-profile $temp profile)
     let config = ($profile | path join config.nu)
-    let dotenv = ($profile | path join '.env')
     cd $temp
     let executable = $nu.current-exe
     let check_config = 'if $env.config.history.max_size != 10000 { exit 1 }'
@@ -205,21 +202,6 @@ def check-startup [temp: directory] {
     })
     assert equal $plain.exit_code 0
     assert equal $plain.stderr ''
-
-    r#'NU_PROFILE_TEST_BASE=sample
-export NU_PROFILE_TEST_DERIVED="${NU_PROFILE_TEST_BASE}=value"'# | save --raw $dotenv
-    let parsed = (^$executable --config-home $profile --config $config -c
-        'if $env.NU_PROFILE_TEST_DERIVED? != "sample=value" { exit 1 }'
-        | complete)
-    assert equal $parsed.exit_code 0
-    assert ($parsed.stderr | is-empty)
-    assert ($parsed.stdout | is-empty)
-
-    'malformed-dotenv-fixture' | save --raw --force $dotenv
-    let malformed = (^$executable --config-home $profile --config $config -c $check_config | complete)
-    assert equal $malformed.exit_code 0
-    assert ($malformed.stderr | str contains 'Could not parse the profile dotenv file')
-    assert not ($malformed.stderr | str contains 'malformed-dotenv-fixture')
 }
 
 let temp = (mktemp -d -t 'nu-profile-tests.XXXXXXXX' | path expand --strict)
@@ -238,7 +220,6 @@ try {
     check-pnpm $temp
     check-numstat
     check-usb
-    check-backup-discovery $temp
     check-startup $temp
     if (which git | is-not-empty) {
         check-git $temp

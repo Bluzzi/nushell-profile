@@ -4,13 +4,12 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 ## Features
 
-- 📂 Jump to visited directories with `z`.
-- ⇥ Tab completion for Git and `pnpm run` scripts.
+- 📂 Jump to visited directories with `z`, a replica of [zoxide](https://github.com/ajeetdsouza/zoxide).
+- 💡 Tab completion for Git and `pnpm run` scripts.
 - ⌨️ Windows-style editing shortcuts and prefix history search.
 - 🕘 History capped at 10,000 entries, skipping commands prefixed with a space.
 - 🔄 Reload the config in the current shell with `reload`.
 - 🐙 Git helpers: `git-commits`, `git-branches`, `git-first-commit`, `git-stats`.
-- 🐘 PostgreSQL backup and restore through Docker: `backup-postgres`, `restore-postgres`.
 - 📋 File and terminal utilities: `x`, `copy-to-clipboard`, `btoa`, `atob`, `convert-to-base64-file`, `absolute-path`, `all-text-content`, `reset-usb-disk`, `colors`.
 
 ## Installation
@@ -26,7 +25,7 @@ git fetch origin
 git checkout -t origin/main
 ```
 
-Restart Nushell. Put optional environment variables in a `.env` file next to `config.nu`.
+Restart Nushell.
 
 ## Development
 
