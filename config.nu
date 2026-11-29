@@ -12,5 +12,6 @@ use commandes/terminal.nu *
 
 source settings/environment.nu
 source settings/history.nu
+source settings/keybindings.nu
 source settings/navigation.nu
 source settings/completions.nu

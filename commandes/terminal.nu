@@ -25,6 +25,20 @@ export def copy-to-clipboard []: string -> nothing {
     }
 }
 
+# Open a directory or file in the system file manager (current directory by default).
+export def x [target: path = '.'] {
+    let target = ($target | path expand)
+    if not ($target | path exists) {
+        error make {msg: $"x: path not found: ($target)"}
+    }
+    match $nu.os-info.name {
+        # explorer.exe exits with 1 even on success, so its status is ignored.
+        windows => { ^explorer.exe $target | complete | ignore }
+        macos => { ^open $target }
+        _ => { ^xdg-open $target }
+    }
+}
+
 # Display the 16 ANSI foreground colors on each of the 16 backgrounds.
 export def colors [] {
     let palette = [
