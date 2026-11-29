@@ -8,9 +8,10 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 💡 Tab completion for Git and `pnpm run` scripts.
 - ⌨️ Windows-style editing shortcuts and prefix history search.
 - 🕘 History capped at 10,000 entries, skipping commands prefixed with a space.
-- 🔄 Reload the config in the current shell with `reload`.
+- 🌿 posh-git style prompt with the branch, upstream status and change counts.
+- 🔄 Restart Nushell with a freshly loaded config using `reload`.
 - 🐙 Git helpers: `git-commits`, `git-branches`, `git-first-commit`, `git-stats`.
-- 📋 File and terminal utilities: `x`, `copy-to-clipboard`, `btoa`, `atob`, `convert-to-base64-file`, `absolute-path`, `all-text-content`, `reset-usb-disk`, `colors`.
+- 📋 File and terminal utilities: `x` (alias of `start`), `copy-to-clipboard`, `all-text-content`, `colors`.
 
 ## Installation
 

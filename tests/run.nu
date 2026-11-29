@@ -4,7 +4,7 @@ use ../commandes/git-stats.nu [main summarize-numstat]
 use ../commandes/git-commits.nu
 use ../commandes/git-branches.nu
 use ../commandes/git-first-commit.nu
-use ../commandes/reset-usb-disk.nu usb-reset-plan
+use ../settings/git-prompt.nu *
 source ../settings/completions.nu
 
 const repository = (path self | path dirname | path dirname)
@@ -28,31 +28,14 @@ def check-text [temp: directory] {
     mkdir $folder
     let text = $"Crème 🍋(char crlf)ça va(char nl)"
     let source = ($folder | path join '01.txt')
-    let encoded = ($temp | path join 'encoded.txt')
     $text | save --raw $source
     'déjà vu' | save --raw ($folder | path join '02.txt')
     0x[00 ff] | save --raw ($folder | path join '03.bin')
 
-    assert equal ('Crème 🍋' | btoa | atob) 'Crème 🍋'
-    assert equal (btoa hello world | atob) 'hello world'
-    assert error { atob '***' }
-    assert error { convert-to-base64-file ($temp | path join missing.txt) $encoded }
-    convert-to-base64-file $source $encoded
-    assert equal (open --raw $encoded | atob) $text
     assert equal (all-text-content $source) $text
     assert equal (all-text-content $folder) ($text + 'déjà vu')
     assert error { all-text-content ($folder | path join '03.bin') }
-    assert equal (absolute-path $"($folder)/") $folder
-    if $nu.os-info.name == 'windows' {
-        assert equal (absolute-path ($folder + '\')) $folder
-    }
-    let root = ($folder | path split | first)
-    assert equal (absolute-path $root) $root
-    assert error { absolute-path ($temp | path join missing) }
-    assert error { absolute-path '' }
-    let missing = ({} | get -o directory)
-    assert error { absolute-path $missing }
-    assert error { absolute-path $source }
+    assert error { all-text-content ($temp | path join missing) }
 }
 
 def check-navigation [temp: directory] {
@@ -171,24 +154,61 @@ def check-git [temp: directory] {
     assert error { git-first-commit }
 }
 
-def check-usb [] {
-    let disk = {
-        Number: 7, FriendlyName: 'USB Fixture', BusType: 'USB', Size: 4000000,
-        UniqueId: 'test-id', SerialNumber: 'test-serial', IsBoot: false, IsSystem: false, IsOffline: false
-    }
-    let fast = (usb-reset-plan [$disk] 7 '' fast)
-    assert equal $fast.confirmation 'ERASE DISK 7'
-    assert equal ($fast.script | lines | get 2) 'clean'
-    assert ($fast.script | str contains 'format fs=fat32 quick label="USB"')
-    let full = (usb-reset-plan [$disk] 7 'Example' full)
-    assert equal ($full.script | lines | get 2) 'clean all'
-    assert error { usb-reset-plan [$disk] 8 USB fast }
-    assert error { usb-reset-plan [$disk $disk] 7 USB fast }
-    assert error { usb-reset-plan [$disk] 7 USB slow }
-    assert error { usb-reset-plan [$disk] 7 'USB"extra' fast }
-    assert error { usb-reset-plan [($disk | update BusType SATA)] 7 USB fast }
-    assert error { usb-reset-plan [($disk | update IsBoot true)] 7 USB fast }
-    assert error { usb-reset-plan [($disk | update IsOffline true)] 7 USB fast }
+def render [output: string, branch_name?: string] {
+    let status = (parse-status $output)
+    $status | insert branch_name ($branch_name | default $status.branch) | render-status $in | ansi strip
+}
+
+def check-prompt-status [temp: directory] {
+    assert equal (render "## main\n") ' [main]'
+    assert equal (render "## main...origin/main\n") ' [main ≡]'
+    assert equal (render "## main...origin/main [ahead 2]\n") ' [main ↑2]'
+    assert equal (render "## main...origin/main [behind 3]\n") ' [main ↓3]'
+    assert equal (render "## main...origin/main [ahead 2, behind 3]\n") ' [main ↓3 ↑2]'
+    assert equal (render "## main...origin/main [gone]\n") ' [main ×]'
+    assert equal (render "## No commits yet on main\n?? new.txt\n") ' [main +1 ~0 -0 !]'
+    assert equal (render "## main\nM  a\nA  b\nD  c\nR  d -> e\n") ' [main +1 ~2 -1 ~]'
+    assert equal (render "## main\nMM a\n?? b\n D c\nUU d\n") ' [main +0 ~1 -0 !1 | +1 ~1 -1 !1 !]'
+    assert equal (render "## HEAD (no branch)\n" '(v1.0)') ' [(v1.0)]'
+    let colored = (parse-status "## main...origin/main [ahead 1, behind 1]\n M a\n" | insert branch_name main | render-status $in)
+    let e = (ansi escape)
+    assert equal $colored $" ($e)[90m[($e)[39m($e)[93mmain($e)[39m($e)[93m ↓1 ↑1($e)[39m($e)[31m +0($e)[39m($e)[31m ~1($e)[39m($e)[31m -0($e)[39m($e)[31m !($e)[39m($e)[90m]($e)[39m"
+
+    let git_dir = ($temp | path join fake-git)
+    mkdir ($git_dir | path join rebase-merge)
+    'refs/heads/feature' | save ($git_dir | path join rebase-merge head-name)
+    '2' | save ($git_dir | path join rebase-merge msgnum)
+    '5' | save ($git_dir | path join rebase-merge end)
+    let status = (parse-status "## HEAD (no branch)\n")
+    assert equal (branch-name $status $git_dir) 'refs/heads/feature|REBASE-m 2/5'
+    '' | save ($git_dir | path join rebase-merge interactive)
+    assert equal (branch-name $status $git_dir) 'refs/heads/feature|REBASE-i 2/5'
+    rm -r ($git_dir | path join rebase-merge)
+    '' | save ($git_dir | path join MERGE_HEAD)
+    assert equal (branch-name (parse-status "## main\n") $git_dir) 'main|MERGING'
+}
+
+def check-git-prompt [temp: directory] {
+    cd $temp
+    let outside = ($temp | path join not-a-repo)
+    mkdir $outside
+    cd $outside
+    assert equal (git-prompt | ansi strip) $"($outside) > "
+
+    let repo = ($temp | path join prompt-repo)
+    git-test clone --quiet ($temp | path join git-source) $repo | ignore
+    cd $repo
+    assert equal (git-prompt | ansi strip) 'prompt-repo [main ≡] > '
+    'changed' | save -f file.txt
+    git-test add file.txt | ignore
+    'new' | save new.txt
+    mkdir sub
+    cd sub
+    assert equal (git-prompt | ansi strip) $"('prompt-repo' | path join sub) [main ≡ +0 ~1 -0 | +1 ~0 -0 !] > "
+    cd $repo
+    git-test checkout --quiet --detach HEAD | ignore
+    git-test tag prompt-tag | ignore
+    assert ((git-prompt | ansi strip) starts-with 'prompt-repo [(prompt-tag)')
 }
 
 def check-startup [temp: directory] {
@@ -219,10 +239,11 @@ try {
     check-concurrent-visits $temp
     check-pnpm $temp
     check-numstat
-    check-usb
+    check-prompt-status $temp
     check-startup $temp
     if (which git | is-not-empty) {
         check-git $temp
+        check-git-prompt $temp
     } else {
         print 'Skipped Git integration tests (Git required)'
     }
