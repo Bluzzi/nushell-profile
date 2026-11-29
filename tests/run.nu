@@ -114,8 +114,17 @@ def --wrapped git-test [...args: string] {
 }
 
 def check-git [temp: directory] {
+    let source = ($temp | path join git-source)
     let clone = ($temp | path join git-fixture)
-    git-test clone --no-hardlinks --quiet $repository $clone | ignore
+    mkdir $source
+    cd $source
+    git-test init --quiet -b main | ignore
+    for n in [1 2] {
+        $'($n)' | save -f file.txt
+        git-test add file.txt | ignore
+        git-test -c user.name=test -c user.email=test@example.com commit --quiet -m $'commit ($n)' | ignore
+    }
+    git-test clone --quiet $source $clone | ignore
     cd $clone
     let latest = (git-test rev-parse HEAD)
     let default_branch = (git-test symbolic-ref refs/remotes/origin/HEAD)
@@ -124,7 +133,7 @@ def check-git [temp: directory] {
     assert equal (git-first-commit) $latest
     git-test branch migration-fixture | ignore
     git-test tag migration-tag | ignore
-    git-test remote add other $repository | ignore
+    git-test remote add other $source | ignore
     assert ('git che' | commandline complete | any {|arg| $arg == 'checkout'})
     assert ('git checkout --de' | commandline complete | any {|arg| $arg == '--detach'})
     assert ('git switch migration-f' | commandline complete | any {|arg| $arg == 'migration-fixture'})
@@ -231,10 +240,10 @@ try {
     check-usb
     check-backup-discovery $temp
     check-startup $temp
-    if (which git | is-not-empty) and (($repository | path join '.git') | path exists) {
+    if (which git | is-not-empty) {
         check-git $temp
     } else {
-        print 'Skipped Git integration tests (Git checkout required)'
+        print 'Skipped Git integration tests (Git required)'
     }
 } catch {|failure|
     do $cleanup
