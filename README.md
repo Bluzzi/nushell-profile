@@ -10,7 +10,6 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 🕘 History capped at 10,000 entries, skipping commands prefixed with a space.
 - 🌿 posh-git style prompt with the branch, upstream status and change counts.
 - 🔄 Restart Nushell with a freshly loaded config using `reload`.
-- 🐙 Git helpers: `git-commits`, `git-branches`, `git-first-commit`, `git-stats`.
 - 📋 File and terminal utilities: `x` (alias of `start`), `copy-to-clipboard`, `all-text-content`, `colors`.
 
 ## Installation

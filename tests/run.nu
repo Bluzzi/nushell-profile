@@ -1,9 +1,5 @@
 use std/assert
 use ../commandes/text.nu *
-use ../commandes/git-stats.nu [main summarize-numstat]
-use ../commandes/git-commits.nu
-use ../commandes/git-branches.nu
-use ../commandes/git-first-commit.nu
 use ../settings/git-prompt.nu *
 source ../settings/completions.nu
 
@@ -98,19 +94,6 @@ def check-pnpm [temp: directory] {
     assert not ('pnpm install bu' | commandline complete | any {|arg| $arg == 'build:watch'})
 }
 
-def check-numstat [] {
-    let t = (char tab)
-    let n = (char nul)
-    let log = ($"3($t)1($t)a file.txt($n)2($t)4($t)($n)previous name.txt($n)a file.txt($n)"
-        + $"(char nl)5($t)1($t)other.txt($n)-($t)-($t)binary file($n)"
-        + $"0($t)0($t)($n)old binary-looking name($n)renamed.txt($n)")
-    assert equal (summarize-numstat $log) [
-        {path: 'a file.txt', additions: 5, deletions: 5}
-        {path: 'other.txt', additions: 5, deletions: 1}
-        {path: 'renamed.txt', additions: 0, deletions: 0}
-    ]
-}
-
 def --wrapped git-test [...args: string] {
     let result = (^git ...$args | complete)
     assert equal $result.exit_code 0 $result.stderr
@@ -130,11 +113,6 @@ def check-git [temp: directory] {
     }
     git-test clone --quiet $source $clone | ignore
     cd $clone
-    let latest = (git-test rev-parse HEAD)
-    let default_branch = (git-test symbolic-ref refs/remotes/origin/HEAD)
-    assert error { git-first-commit }
-    git-test update-ref $default_branch 'HEAD~1' | ignore
-    assert equal (git-first-commit) $latest
     git-test branch migration-fixture | ignore
     git-test tag migration-tag | ignore
     git-test remote add other $source | ignore
@@ -143,15 +121,6 @@ def check-git [temp: directory] {
     assert ('git switch migration-f' | commandline complete | any {|arg| $arg == 'migration-fixture'})
     assert ('git show migration-t' | commandline complete | any {|arg| $arg == 'migration-tag'})
     assert ('git fetch ot' | commandline complete | any {|arg| $arg == 'other'})
-    assert (git-branches --with-upstream-status | any {|row| $row.branch == 'migration-fixture'})
-    assert (git-branches --remote | all {|row| $row.branch != 'origin/HEAD'})
-    assert equal (git-stats --top 1 | length) 1
-    assert equal (git-commits --with-committer -1 --format=%H | ansi strip | str trim) $latest
-    git-test checkout --quiet --detach HEAD | ignore
-    assert error { git-first-commit }
-    git-test checkout --quiet migration-fixture | ignore
-    git-test symbolic-ref --delete refs/remotes/origin/HEAD | ignore
-    assert error { git-first-commit }
 }
 
 def render [output: string, branch_name?: string] {
@@ -238,7 +207,6 @@ try {
     check-navigation $temp
     check-concurrent-visits $temp
     check-pnpm $temp
-    check-numstat
     check-prompt-status $temp
     check-startup $temp
     if (which git | is-not-empty) {
