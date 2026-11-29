@@ -2,6 +2,9 @@
 
 A native Nushell profile for Windows, macOS and Linux, targeting Nushell 0.117. See [FEATURES.md](FEATURES.md) for commands and settings.
 
+> [!NOTE]
+> This Nushell profile is an experimental replacement for my main profile, available at [Bluzzi/powershell-profile](https://github.com/Bluzzi/powershell-profile).
+
 ## Installation
 
 1. Install [Nushell](https://www.nushell.sh/book/installation.html) 0.117 or newer (`winget install Nushell.Nushell` on Windows) and [Git](https://git-scm.com/).
