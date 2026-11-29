@@ -1,5 +1,5 @@
 use std/assert
-use ../commandes/text.nu *
+use ../commandes/all-text-content.nu
 use ../settings/git-prompt.nu *
 source ../settings/completions.nu
 

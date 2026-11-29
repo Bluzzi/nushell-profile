@@ -8,7 +8,7 @@ def read-text [file: path] {
 }
 
 # Read UTF-8 files in path order, preserving their line endings.
-export def all-text-content [path: path]: nothing -> string {
+export def main [path: path]: nothing -> string {
     match ($path | path type) {
         file => { read-text $path }
         dir => {

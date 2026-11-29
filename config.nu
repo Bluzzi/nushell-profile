@@ -1,9 +1,10 @@
+use commandes/all-text-content.nu
+use commandes/colors.nu
+use commandes/copy-to-clipboard.nu
 use commandes/reload.nu
+use commandes/x.nu
 use commandes/z.nu
-use commandes/text.nu *
-use commandes/terminal.nu *
 
-source settings/banner.nu
 source settings/history.nu
 source settings/keybindings.nu
 source settings/navigation.nu
