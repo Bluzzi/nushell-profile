@@ -10,6 +10,23 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - ⌨️ Windows-style editing shortcuts.
 - 📖 Discover all the available commands with `my-commands`.
 
+## Tips
+
+| Type or press | Effect |
+| --- | --- |
+| `..`, `...` | Go up one or two directories, without `cd`. |
+| `./src` | Enter a directory, without `cd`. |
+| `cd -` | Go back to the previous directory. |
+| `z app` | Jump to the best visited directory matching `app`. |
+| `z` | Choose a visited directory in a list. |
+| `cd` | Go to the home directory. |
+| Ctrl+R | Search the history: type a few letters, even apart (`gco` finds `git checkout`), then Enter. |
+| ↑ | Recall the previous commands starting with what is typed. |
+| → | Accept the suggestion shown in grey. |
+| Tab | Complete a command, an option or a path. |
+| Ctrl+L | Clear the screen. |
+| F1 | Search the help menu. |
+
 ## Installation
 
 Install [Nushell](https://www.nushell.sh/book/installation.html) 0.117+ and [Git](https://git-scm.com/), then run in Nushell:
