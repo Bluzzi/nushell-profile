@@ -12,6 +12,7 @@ def profile-parses [] {
 def profile-loads-without-git [] {
     let check = '
         if $env.config.history.file_format != sqlite { error make {msg: "history"} }
+        if (scope commands | where name =~ "^gh " | is-not-empty) { error make {msg: "gh extra commands"} }
         if $env.config.show_banner != short { error make {msg: "banner"} }
         if ($env.PROMPT_INDICATOR | ansi strip) != " ❯ " { error make {msg: "indicator"} }
         if (scope commands | where name =~ "^z " | is-not-empty) { error make {msg: "z helpers leaked"} }
