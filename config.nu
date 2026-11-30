@@ -1,6 +1,7 @@
 use commands/all-text-content.nu [main]
 use commands/colors.nu [main]
 use commands/copy-to-clipboard.nu [main]
+use commands/my-commands.nu [main]
 use commands/redirect-powershell.nu [main]
 use commands/reload.nu [main]
 use commands/x.nu [main]

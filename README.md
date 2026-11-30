@@ -12,6 +12,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 🚀 Short banner showing only the startup time.
 - 🔄 Restart Nushell with a freshly loaded config using `reload`.
 - 📋 File and terminal utilities: `x` (alias of `start`), `copy-to-clipboard`, `all-text-content`, `colors`.
+- 📖 List the commands this profile adds with `my-commands`.
 - 🔀 Open Nushell instead of PowerShell with `redirect-powershell`.
 
 ## Installation
