@@ -4,12 +4,20 @@
 
 | Path | Holds |
 | --- | --- |
-| `config.nu` | Entry point: imports the commands, then sources the settings. |
+| `config.nu` | Entry point: imports the commands and vendored files, then sources the settings. |
 | `commands/<name>.nu` | One user-facing command, named exactly after the file. |
 | `modules/<name>.nu` | Logic the settings call (prompt, completers). Never imported into the shell. |
 | `settings/<area>.nu` | One area of `$env.config` (banner, completions, history, keybindings, prompt), sourced by `config.nu`. |
+| `vendor/` | Third-party files, kept unmodified. `vendor/README.md` records their source and commit. |
 | `<file>.test.nu` | Tests of `<file>.nu`, next to it. |
 | `tests/` | The test runner and helpers shared by test files. |
+
+## Reuse before writing
+
+- Before writing completions, or any other feature, check [nushell/nu_scripts](https://github.com/nushell/nu_scripts) for a ready-made solution and prefer it over our own.
+- Read a third-party file before running it, then copy it unmodified into `vendor/` with its license, pinned to a commit.
+- Import from it only what the shell needs, in `config.nu` (`use vendor/git-completions.nu git`).
+- Do not copy its upstream tests: testing it is the source project's responsibility. Write our own tests on top when needed, for instance to check how the profile integrates it.
 
 ## Commands and modules
 

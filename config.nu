@@ -6,6 +6,7 @@ use commands/redirect-powershell.nu [main]
 use commands/reload.nu [main]
 use commands/x.nu [main]
 use commands/z.nu [main]
+use vendor/git-completions.nu git
 
 source settings/banner.nu
 source settings/completions.nu
