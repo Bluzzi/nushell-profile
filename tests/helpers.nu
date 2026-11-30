@@ -7,6 +7,18 @@ export def --wrapped git-test [...args: string] {
     $result.stdout | str trim
 }
 
+# Put first on PATH a fake command that runs the given shell and batch lines.
+export def --env fake-command [name: string, sh: string, cmd: string] {
+    mkdir bin
+    if $nu.os-info.name == windows {
+        $"@echo off\r\n($cmd)\r\n" | save -f $"bin/($name).cmd"
+    } else {
+        $"#!/bin/sh\n($sh)\n" | save -f $"bin/($name)"
+        ^chmod +x $"bin/($name)"
+    }
+    $env.PATH = ($env.PATH | prepend ($env.PWD | path join bin))
+}
+
 # Create a repository with two commits of file.txt on main.
 export def make-repo [path: string] {
     mkdir $path

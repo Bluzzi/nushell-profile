@@ -1,18 +1,7 @@
 use std/assert
 use std/testing *
+use ../tests/helpers.nu fake-command
 source ../settings/completions.nu
-
-# Put first on PATH a fake pnpm that runs the given shell and batch lines.
-def --env fake-pnpm [sh: string, cmd: string] {
-    mkdir bin
-    if $nu.os-info.name == windows {
-        $"@echo off\r\n($cmd)\r\n" | save -f bin/pnpm.cmd
-    } else {
-        $"#!/bin/sh\n($sh)\n" | save -f bin/pnpm
-        ^chmod +x bin/pnpm
-    }
-    $env.PATH = ($env.PATH | prepend ($env.PWD | path join bin))
-}
 
 # Runs the installed pnpm, to catch changes in its completion protocol.
 @test
@@ -28,9 +17,9 @@ def pnpm-completions-offer-the-candidates-of-pnpm [] {
 @test
 def pnpm-completions-fall-back-to-files [] {
     touch notes.txt
-    fake-pnpm 'echo broken; exit 1' "echo broken\r\nexit /b 1"
+    fake-command pnpm 'echo broken; exit 1' "echo broken\r\nexit /b 1"
     assert equal ('pnpm run no' | commandline complete) [notes.txt]
-    fake-pnpm 'exit 0' 'exit /b 0'
+    fake-command pnpm 'exit 0' 'exit /b 0'
     assert equal ('pnpm run no' | commandline complete) [notes.txt]
     $env.PATH = []
     assert equal ('pnpm run no' | commandline complete) [notes.txt]
