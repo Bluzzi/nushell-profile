@@ -12,6 +12,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 🚀 Short banner showing only the startup time.
 - 🔄 Restart Nushell with a freshly loaded config using `reload`.
 - 📋 File and terminal utilities: `x` (alias of `start`), `copy-to-clipboard`, `all-text-content`, `colors`.
+- 🔀 Open Nushell instead of PowerShell with `redirect-powershell`.
 
 ## Installation
 
@@ -27,6 +28,9 @@ git checkout -t origin/main
 ```
 
 Restart Nushell.
+
+> [!TIP]
+> Some software can only open PowerShell. Run `redirect-powershell` to make interactive PowerShell sessions open Nushell instead: it adds a few lines to the profile of each installed PowerShell (`pwsh` and Windows PowerShell). Scripts and commands run through PowerShell are not affected, and `redirect-powershell --remove` undoes it.
 
 ## Development
 
