@@ -6,7 +6,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 - 📂 Jump to visited directories with `z`, inspired by [zoxide](https://github.com/ajeetdsouza/zoxide).
 - 🌿 Git status in the prompt: branch, sync state and pending changes.
-- 💡 Tab completion for Git, GitHub CLI, Pnpm and Docker.
+- 💡 Tab completion for Git, GitHub CLI, Pnpm, Docker and winget.
 - ⌨️ Windows-style editing shortcuts.
 - 📖 Discover all the available commands with `my-commands`.
 
