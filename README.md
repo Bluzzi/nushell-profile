@@ -30,7 +30,7 @@ Restart Nushell.
 
 ## Development
 
-Run these commands in Nushell from the profile directory. The tests require [pnpm](https://pnpm.io/installation).
+Run these commands in Nushell from the profile directory. The tests require [pnpm](https://pnpm.io/installation) and [Node.js](https://nodejs.org/).
 
 | Command | Purpose |
 | --- | --- |
