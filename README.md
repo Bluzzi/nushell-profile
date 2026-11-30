@@ -4,16 +4,11 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 ## Features
 
-- 📂 Jump to visited directories with `z`, a replica of [zoxide](https://github.com/ajeetdsouza/zoxide): frecency ranking, terms matched in order with the last one in the last folder name.
+- 📂 Jump to visited directories with `z`, inspired by [zoxide](https://github.com/ajeetdsouza/zoxide).
+- 🌿 Git status in the prompt: branch, sync state and pending changes.
 - 💡 Tab completion for Git and `pnpm run` scripts.
 - ⌨️ Windows-style editing shortcuts.
-- 🕘 History capped at 10,000 entries.
-- 🌿 posh-git style prompt with the branch, upstream status, change counts and operation in progress (rebase, merge…).
-- 🚀 Short banner showing only the startup time.
-- 🔄 Restart Nushell with a freshly loaded config using `reload`.
-- 📋 File and terminal utilities: `x` (alias of `start`), `copy-to-clipboard`, `all-text-content`, `colors`.
-- 📖 List the commands this profile adds with `my-commands`.
-- 🔀 Open Nushell instead of PowerShell with `redirect-powershell`.
+- 📖 Discover all the available commands with `my-commands`.
 
 ## Installation
 
