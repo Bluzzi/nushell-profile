@@ -6,7 +6,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 - 📂 Jump to visited directories with `z`, inspired by [zoxide](https://github.com/ajeetdsouza/zoxide).
 - 🌿 Git status in the prompt: branch, sync state and pending changes.
-- 💡 Tab completion for Git and `pnpm run` scripts.
+- 💡 Tab completion for Git and Pnpm.
 - ⌨️ Windows-style editing shortcuts.
 - 📖 Discover all the available commands with `my-commands`.
 
@@ -30,7 +30,7 @@ Restart Nushell.
 
 ## Development
 
-Run these commands in Nushell from the profile directory.
+Run these commands in Nushell from the profile directory. The tests require [pnpm](https://pnpm.io/installation).
 
 | Command | Purpose |
 | --- | --- |

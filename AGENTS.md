@@ -39,6 +39,12 @@
 - `tests/run.nu` runs each test in its own Nushell process, from a fresh temporary directory that also holds `$nu.data-dir`, then deletes it. So tests create their fixtures with relative paths, never clean up, and cannot touch the real profile data.
 - Never let a test change the user's machine outside that directory: no real clipboard, no launched application.
 - Git-based tests build their repositories with `make-repo` and run Git through `git-test` from `tests/helpers.nu`.
+- pnpm completion tests run the installed pnpm, so running them requires it.
+
+## CI
+
+- CI must always test against the latest version of every tool it runs (Nushell, pnpm): never pin a tool version in `.github/workflows/ci.yml`.
+- This does not apply to GitHub Actions, which stay pinned to a commit SHA and updated by Dependabot.
 
 ## Conventions
 
