@@ -42,7 +42,9 @@ def forget [path: string] {
 }
 
 # zoxide's rule: the terms appear in order, ignoring case, and the last one in the last component.
+# Without terms, every path matches.
 def matches [path: string, terms: list<string>] {
+    if ($terms | is-empty) { return true }
     let path = ($path | str lowercase)
     let terms = ($terms | str lowercase)
     if not ($path | path basename | str contains ($terms | last)) { return false }
@@ -71,9 +73,27 @@ export def ranked-dirs [terms: list<string>, at?: datetime] {
     | where {|row| $row.path != $here and (matches $row.path $terms) }
 }
 
+# Each directory with its line in the list: its name, then its full path, both aligned.
+export def list-entries [directories: list<string>]: nothing -> table<path: string, label: string> {
+    let names = ($directories | each {|path| $path | path basename })
+    let width = (if ($names | is-empty) { 0 } else { $names | str length --grapheme-clusters | math max })
+    $directories | zip $names | each {|pair|
+        {path: $pair.0, label: $"($pair.1 | fill --width $width)   ($pair.0)"}
+    }
+}
+
+# Pick the visited directory to jump to in a list: type to filter, Esc to stay.
+def --env pick [] {
+    let directories = (ranked-dirs [] | get path | where {|path| ($path | path type) == 'dir' })
+    if ($directories | is-empty) { error make {msg: 'No other visited directory yet'} }
+    let chosen = (list-entries $directories | input list --fuzzy --display label 'Jump to')
+    if $chosen != null { cd $chosen.path }
+}
+
 # Jump to an existing directory or the highest-ranked directory matching all words.
+# Without words, pick one of the visited directories in a list.
 export def --env main [...terms: string] {
-    if ($terms | is-empty) { cd ~; return }
+    if ($terms | is-empty) { pick; return }
     if ($terms | length) == 1 and (($terms.0 | path type) == 'dir') {
         cd $terms.0
         return

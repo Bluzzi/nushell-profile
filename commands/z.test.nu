@@ -1,6 +1,6 @@
 use std/assert
 use std/testing *
-use z.nu [main ranked-dirs track-visit]
+use z.nu [main list-entries ranked-dirs track-visit]
 
 const module = (path self | path dirname | path join z.nu)
 
@@ -58,6 +58,36 @@ def z-jumps-skipping-the-current-and-missing-directories [] {
     z recent project
     assert equal (pwd) $recent
     assert error { z 'an unknown directory' }
+}
+
+# The list itself needs a terminal: only the cases that do not open it are tested.
+@test
+def z-without-words-fails-with-nothing-to-pick [] {
+    assert error { z }
+    let dirs = (make-dirs current missing)
+    for dir in $dirs { track-visit $dir }
+    rm $dirs.1
+    cd $dirs.0
+    assert error { z }
+    assert equal (pwd) $dirs.0
+}
+
+@test
+def z-ranks-every-directory-without-words [] {
+    let dirs = (make-dirs older frequent)
+    track-visit $dirs.0
+    for _ in 1..3 { track-visit $dirs.1 }
+    assert equal (ranked-dirs [] | get path) [$dirs.1 $dirs.0]
+}
+
+@test
+def z-lists-names-then-paths-aligned [] {
+    let dirs = [('projects' | path join app) ('projects' | path join 'été-site')]
+    assert equal (list-entries $dirs) [
+        {path: $dirs.0, label: $"app        ($dirs.0)"}
+        {path: $dirs.1, label: $"été-site   ($dirs.1)"}
+    ]
+    assert equal (list-entries []) []
 }
 
 @test
