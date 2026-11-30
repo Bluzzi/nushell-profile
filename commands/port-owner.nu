@@ -25,6 +25,16 @@ def listeners [port: int] {
     }
 }
 
+# The name of a process from ps --long. Linux reports the name of the main thread,
+# which Node.js sets to MainThread: the program of the command line is used then.
+export def process-name [process: record]: nothing -> string {
+    if $process.name == 'MainThread' {
+        $process.command | split row ' ' | first | path basename
+    } else {
+        $process.name
+    }
+}
+
 def stop-process-id [pid: int] {
     if $nu.os-info.name == windows {
         # Nushell's kill fails on the non-UTF-8 messages of a localized Windows.
@@ -42,11 +52,12 @@ export def main [
 ]: nothing -> table<pid: int, name: string, address: string, lan: bool> {
     let found = (listeners $port)
     if ($found | is-empty) { return [] }
-    let processes = (ps)
+    let processes = (ps --long)
     let owners = ($found | each {|row|
+        let process = ($processes | where pid == $row.pid | get -o 0)
         {
             pid: $row.pid
-            name: ($processes | where pid == $row.pid | get -o 0.name | default '')
+            name: (if $process == null { '' } else { process-name $process })
             address: $row.address
             lan: ($row.address !~ '^(127\.|::1$)')
         }
