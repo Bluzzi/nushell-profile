@@ -13,7 +13,7 @@ def profile-loads-without-git [] {
     let check = '
         if $env.config.history.max_size != 10000 { error make {msg: "history"} }
         if $env.config.show_banner != short { error make {msg: "banner"} }
-        if ($env.PROMPT_INDICATOR | ansi strip) != " > " { error make {msg: "indicator"} }
+        if ($env.PROMPT_INDICATOR | ansi strip) != " ❯ " { error make {msg: "indicator"} }
         if (scope commands | where name =~ "^z " | is-not-empty) { error make {msg: "z helpers leaked"} }
     '
     let result = (with-env {PATH: []} {
