@@ -1,6 +1,12 @@
 use std/assert
 use std/testing *
-use port-owner.nu [main parse-lsof]
+use port-owner.nu [main parse-lsof process-name]
+
+@test
+def port-owner-names-a-process-after-its-program-when-the-thread-hides-it [] {
+    assert equal (process-name {name: MainThread, command: '/usr/local/bin/node server.js'}) node
+    assert equal (process-name {name: nginx, command: 'nginx: master process'}) nginx
+}
 
 @test
 def port-owner-reads-lsof-output [] {
