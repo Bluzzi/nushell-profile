@@ -29,7 +29,7 @@ def git-completions-offer-commands-options-refs-and-remotes [] {
 def git-completions-pass-arguments-to-git-unchanged [] {
     make-repo repository
     cd repository
-    git commit --quiet --allow-empty -m 'two words' --author='test <test@example.com>'
+    git commit --quiet --allow-empty -m 'two words' --author='Ada Lovelace <ada@example.com>'
     assert equal (git-test log -1 --format=%s) 'two words'
-    assert equal (git log -1 --format=%an | str trim) test
+    assert equal (git log -1 --format=%an | str trim) 'Ada Lovelace'
 }
