@@ -14,3 +14,16 @@ $env.config.keybindings ++= ([
     [select_to_line_start shift home { edit: MoveToLineStart, select: true }]
     [select_to_line_end shift end { edit: MoveToLineEnd, select: true }]
 ] | insert mode [emacs])
+
+# Ctrl+R searches the history by fuzzy matching, instead of the default history menu.
+$env.config.keybindings ++= [{
+    name: fuzzy_history
+    modifier: control
+    keycode: char_r
+    mode: [emacs]
+    event: {
+        send: executehostcommand
+        # The command runs in the user's scope: the block keeps the import out of it.
+        cmd: $"do { use ($nu.default-config-dir | path join modules history-search.nu | to nuon); history-search }"
+    }
+}]
