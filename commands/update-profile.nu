@@ -38,6 +38,25 @@ export def find-asset [sums: string, os: string, arch: string]: nothing -> recor
     $found | first | select name version sha256
 }
 
+# Run a download, trying it up to three times: GitHub sometimes refuses one that
+# works a moment later.
+export def retry [download: closure, --delay: duration = 2sec] {
+    for attempt in 1..2 {
+        try {
+            return (do $download)
+        } catch {
+            sleep ($delay * $attempt)
+        }
+    }
+    do $download
+}
+
+# The content of a file of the latest Nushell release.
+export def fetch-release [file: string]: nothing -> binary {
+    # Read whole inside retry, so that an interrupted transfer is tried again too.
+    retry { http get --raw $"($release)/($file)" | into binary }
+}
+
 # Replace the binaries of directory with the latest release, unless current is it.
 # fetch returns the content of a release file from its name.
 export def update-binary [directory: path, current: string, fetch: closure] {
@@ -87,7 +106,7 @@ def update-nushell [] {
         'winget' => { update-with-winget }
         'brew' => { ^brew upgrade nushell }
         'binary' => {
-            update-binary ($nu.current-exe | path dirname) (version).version {|file| http get --raw $"($release)/($file)" }
+            update-binary ($nu.current-exe | path dirname) (version).version {|file| fetch-release $file }
         }
         _ => {
             print --stderr $"(ansi yellow_bold)Warning:(ansi reset) update-profile does not know how ($nu.current-exe) was installed. Update Nushell yourself."

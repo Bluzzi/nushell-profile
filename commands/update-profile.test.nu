@@ -1,7 +1,26 @@
 use std/assert
 use std/testing *
 use ../tests/helpers.nu [git-test make-repo]
-use update-profile.nu [find-asset install-method pull-profile update-binary]
+use update-profile.nu [find-asset install-method pull-profile retry update-binary]
+
+# A download that fails the given number of times, counting its attempts in a file.
+def flaky [failures: int] {
+    '.' | save --append attempts
+    if (open --raw attempts | str length) <= $failures { error make {msg: 'refused'} }
+    'content'
+}
+
+@test
+def update-profile-retries-a-failed-download [] {
+    assert equal (retry --delay 0sec { flaky 2 }) 'content'
+    assert equal (open --raw attempts) '...'
+}
+
+@test
+def update-profile-gives-up-after-three-attempts [] {
+    assert error { retry --delay 0sec { flaky 3 } }
+    assert equal (open --raw attempts) '...'
+}
 
 @test
 def update-profile-detects-how-nushell-was-installed [] {

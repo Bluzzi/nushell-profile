@@ -79,12 +79,21 @@ install_macos_git() {
   fi
 }
 
-download() {
+fetch() {
   if has curl; then
     curl -fsSL "$1" -o "$2"
   else
     wget -q "$1" -O "$2"
   fi
+}
+
+# Try up to three times: GitHub sometimes refuses a download that works a moment later.
+download() {
+  for delay in 2 4; do
+    fetch "$@" && return
+    sleep "$delay"
+  done
+  fetch "$@"
 }
 
 sha256() {

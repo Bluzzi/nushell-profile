@@ -4,9 +4,7 @@
 # nu -n tests/check-install.nu
 
 use std/assert
-use ../commands/update-profile.nu [install-method update-binary]
-
-const release = 'https://github.com/nushell/nushell/releases/latest/download'
+use ../commands/update-profile.nu [fetch-release install-method update-binary]
 
 def main [] {
     let config = ($nu.default-config-dir | path join config.nu)
@@ -20,7 +18,7 @@ def main [] {
 
     # The release just installed is the latest one: claim an older version to download it again.
     if $method == binary {
-        update-binary ($nu.current-exe | path dirname) '0.0.0' {|file| http get --raw $"($release)/($file)" }
+        update-binary ($nu.current-exe | path dirname) '0.0.0' {|file| fetch-release $file }
         ^$nu.current-exe --no-config-file --commands version
     }
     print 'The installation works.'
