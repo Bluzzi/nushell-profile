@@ -1,6 +1,10 @@
 # Environment variables:
 .env
 
+# Files the installer renamed:
+*.bak
+*.bak.[0-9]*
+
 # Nushell session data:
 history.txt
 history.txt.bak*

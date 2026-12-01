@@ -59,6 +59,8 @@ Then open a new terminal and run `nu`.
 
 ## Development
 
+The installed profile directory is a Git clone of this repository: work and commit in it directly.
+
 Run these commands in Nushell from the profile directory. The tests require [pnpm](https://pnpm.io/installation) and [Node.js](https://nodejs.org/).
 
 | Command | Purpose |
