@@ -9,8 +9,9 @@
 | `modules/<name>.nu` | Logic the settings call (prompt, completers). Never imported into the shell. |
 | `settings/<area>.nu` | One area of `$env.config` (banner, completions, history, keybindings, prompt), sourced by `config.nu`. |
 | `vendor/` | Third-party files, kept unmodified. `vendor/README.md` records their source and commit. |
+| `install/` | One-command installers: `install.sh` (macOS and Linux) and `install.ps1` (Windows) install Git and Nushell if missing, then run `install.nu`, which puts the profile in the configuration directory. |
 | `<file>.test.nu` | Tests of `<file>.nu`, next to it. |
-| `tests/` | The test runner and helpers shared by test files. |
+| `tests/` | The test runner, helpers shared by test files, and `check-install.nu`. |
 
 ## Reuse before writing
 
@@ -40,10 +41,12 @@
 - Never let a test change the user's machine outside that directory: no real clipboard, no launched application.
 - Git-based tests build their repositories with `make-repo` and run Git through `git-test` from `tests/helpers.nu`.
 - pnpm completion tests run the installed pnpm, so running them requires it.
+- `tests/check-install.nu` checks a machine after the install scripts and updates it, so only `ci-install.yml` runs it. It is not a `.test.nu` file, which keeps `tests/run.nu` from running it.
 
 ## CI
 
-- CI must always test against the latest version of every tool it runs (Nushell, pnpm): never pin a tool version in `.github/workflows/ci.yml`.
+- `ci.yml` checks and tests the profile, `ci-install.yml` runs the install scripts.
+- CI must always test against the latest version of every tool it runs (Nushell, pnpm): never pin a tool version in `.github/workflows/`.
 - This does not apply to GitHub Actions, which stay pinned to a commit SHA and updated by Dependabot.
 
 ## Conventions

@@ -1,0 +1,78 @@
+name: CI Install
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  # Notice changes in the tools the profile installs, even without new commits.
+  schedule:
+    - cron: "0 6 * * 1"
+
+# Each job runs the install script of this commit twice, as users would, then
+# checks the installed machine and runs update-profile on it.
+jobs:
+  linux:
+    name: Install (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:latest", "fedora:latest", "alpine:latest"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: git checkout -B ci-install
+      - name: Install in a bare container
+        run: |
+          docker run --rm --volume "$PWD:/repo:ro" \
+            --env NUSHELL_PROFILE_REPO=/repo --env NUSHELL_PROFILE_BRANCH=ci-install \
+            ${{ matrix.image }} sh -euc '
+              # The mounted repository belongs to another user.
+              printf "[safe]\n\tdirectory = *\n" > "$HOME/.gitconfig"
+              sh /repo/install/install.sh
+              sh /repo/install/install.sh
+              PATH="$HOME/.local/bin:$PATH" nu -n /repo/tests/check-install.nu
+            '
+  macos:
+    name: Install (macOS, ${{ matrix.method }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        method: ["brew", "binary"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: git checkout -B ci-install
+      - name: Install
+        env:
+          NUSHELL_PROFILE_REPO: ${{ github.workspace }}
+          NUSHELL_PROFILE_BRANCH: ci-install
+          METHOD: ${{ matrix.method }}
+        run: |
+          # Without Homebrew on the PATH, the script downloads the release binary.
+          if [ "$METHOD" = binary ]; then export PATH=/usr/bin:/bin:/usr/sbin:/sbin; fi
+          sh install/install.sh
+          sh install/install.sh
+          PATH="$HOME/.local/bin:$PATH" nu -n tests/check-install.nu
+  windows:
+    name: Install (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: git checkout -B ci-install
+      - name: Install
+        env:
+          NUSHELL_PROFILE_REPO: ${{ github.workspace }}
+          NUSHELL_PROFILE_BRANCH: ci-install
+        # Windows PowerShell, which every Windows has.
+        shell: powershell
+        run: |
+          Get-Content -Raw install/install.ps1 | Invoke-Expression
+          Get-Content -Raw install/install.ps1 | Invoke-Expression
+          nu -n tests/check-install.nu
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

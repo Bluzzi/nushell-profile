@@ -9,6 +9,7 @@ use commands/my-commands.nu [main]
 use commands/port-owner.nu [main]
 use commands/redirect-powershell.nu [main]
 use commands/reload.nu [main]
+use commands/update-profile.nu [main]
 use commands/x.nu [main]
 use commands/z.nu [main]
 use vendor/gh-completions.nu gh

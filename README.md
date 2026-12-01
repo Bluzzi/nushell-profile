@@ -8,6 +8,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 🌿 Git status in the prompt: branch, sync state and pending changes.
 - 💡 Tab completion for Git, GitHub CLI, Pnpm, Docker and winget.
 - ⌨️ Windows-style editing shortcuts.
+- 🔄 Update Nushell and the profile with `update-profile`.
 - 📖 Discover all the available commands with `my-commands`.
 
 ## Tips
@@ -29,18 +30,25 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 ## Installation
 
-Install [Nushell](https://www.nushell.sh/book/installation.html) 0.117+ and [Git](https://git-scm.com/), then run in Nushell:
+One command installs [Git](https://git-scm.com/), [Nushell](https://www.nushell.sh/) and the profile.
 
-```nu
-cd $nu.default-config-dir
-rm -f config.nu env.nu
-git init -b main
-git remote add origin https://github.com/Bluzzi/nushell-profile.git
-git fetch origin
-git checkout -t origin/main
+macOS and Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Bluzzi/nushell-profile/main/install/install.sh | sh
 ```
 
-Restart Nushell.
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Bluzzi/nushell-profile/main/install/install.ps1 | iex
+```
+
+Then open a new terminal and run `nu`.
+
+- Git and Nushell are kept if already installed (the profile requires Nushell 0.117+). Otherwise Nushell comes from winget on Windows, from Homebrew when it is there, and else from its latest release, in `~/.local/bin`.
+- Your existing `config.nu` and `env.nu` are renamed with a `.bak` extension. The history is kept.
+- Later, `update-profile` updates both Nushell and the profile.
 
 > [!TIP]
 > Some software can only open PowerShell. Run `redirect-powershell` to make interactive PowerShell sessions open Nushell instead: it adds a few lines to the profile of each installed PowerShell (`pwsh` and Windows PowerShell). Scripts and commands run through PowerShell are not affected, and `redirect-powershell --remove` undoes it.
