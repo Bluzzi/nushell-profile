@@ -12,7 +12,7 @@ on:
 # checks the installed machine and runs update-profile on it.
 jobs:
   linux:
-    name: Install (${{ matrix.image }})
+    name: Linux (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -35,7 +35,7 @@ jobs:
               PATH="$HOME/.local/bin:$PATH" nu -n /repo/tests/check-install.nu
             '
   macos:
-    name: Install (macOS, ${{ matrix.method }})
+    name: macOS (macOS, ${{ matrix.method }})
     runs-on: macos-latest
     strategy:
       fail-fast: false
@@ -58,7 +58,7 @@ jobs:
           sh install/install.sh
           PATH="$HOME/.local/bin:$PATH" nu -n tests/check-install.nu
   windows:
-    name: Install (Windows)
+    name: Windows
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
