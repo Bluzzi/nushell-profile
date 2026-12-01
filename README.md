@@ -30,7 +30,10 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 
 ## Installation
 
-One command installs [Git](https://git-scm.com/), [Nushell](https://www.nushell.sh/) and the profile.
+One command installs the profile, along with [Git](https://git-scm.com/) and [Nushell](https://www.nushell.sh/) **only if they are missing**.
+
+> [!IMPORTANT]
+> A Git or Nushell already on your `PATH` is left as it is: not reinstalled, not updated, not reconfigured, however you installed it. The profile requires Nushell 0.117+, so an older one has to be updated first.
 
 macOS and Linux:
 
@@ -46,7 +49,8 @@ irm https://raw.githubusercontent.com/Bluzzi/nushell-profile/main/install/instal
 
 Then open a new terminal and run `nu`.
 
-- Git and Nushell are kept if already installed (the profile requires Nushell 0.117+). Otherwise Nushell comes from winget on Windows, from Homebrew when it is there, and else from its latest release, in `~/.local/bin`.
+- A missing Git comes from winget on Windows, from Homebrew or Apple's developer tools on macOS, and from the distribution's package manager on Linux.
+- A missing Nushell comes from winget on Windows, from Homebrew when it is there, and else from its latest release, in `~/.local/bin`.
 - Your existing `config.nu` and `env.nu` are renamed with a `.bak` extension. The history is kept.
 - Later, `update-profile` updates both Nushell and the profile.
 
