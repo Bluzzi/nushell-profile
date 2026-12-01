@@ -38,8 +38,9 @@ export def find-asset [sums: string, os: string, arch: string]: nothing -> recor
     $found | first | select name version sha256
 }
 
-# Run a download, trying it up to three times: GitHub sometimes refuses one that
-# works a moment later.
+# Run a download, trying it up to three times. In CI, GitHub once answered HTTP 618
+# for SHA256SUMS, seconds after install.sh had downloaded the same file. The likely
+# cause, unconfirmed, is its temporary download URL being seen as expired.
 export def retry [download: closure, --delay: duration = 2sec] {
     for attempt in 1..2 {
         try {

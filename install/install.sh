@@ -87,7 +87,9 @@ fetch() {
   fi
 }
 
-# Try up to three times: GitHub sometimes refuses a download that works a moment later.
+# Try up to three times, as update-profile does: GitHub releases have answered a
+# passing HTTP 618 error (see the retry command in commands/update-profile.nu).
+# "curl --retry" does not retry that status.
 download() {
   for delay in 2 4; do
     fetch "$@" && return
