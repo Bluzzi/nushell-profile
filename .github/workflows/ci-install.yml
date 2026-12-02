@@ -4,9 +4,17 @@ on:
   push:
     branches: ["main"]
   pull_request:
+    types: ["opened", "synchronize"]
   # Notice changes in the tools the profile installs, even without new commits.
   schedule:
     - cron: "0 6 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 # Each job runs the install script of this commit twice, as users would, then
 # checks the installed machine and runs update-profile on it.
