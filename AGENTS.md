@@ -46,6 +46,7 @@
 ## CI
 
 - `ci.yml` checks and tests the profile, `ci-install.yml` runs the install scripts.
+- `retry-unstarted.yml` re-runs a failed run of either when its only problem is jobs that no runner picked up (frequent on macOS), up to 6 attempts. GitHub only runs it from `main`.
 - CI must always test against the latest version of every tool it runs (Nushell, pnpm): never pin a tool version in `.github/workflows/`.
 - This does not apply to GitHub Actions, which stay pinned to a commit SHA and updated by Dependabot.
 
