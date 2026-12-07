@@ -29,6 +29,26 @@ def install-tools-works-without-winget [] {
 }
 
 @test
+def install-tools-detects-apps-installed-another-way [] {
+    let apps = [
+        [name id command];
+        [Chrome Google.Chrome null]
+        [Spotify Spotify.Spotify null]
+    ]
+    # This winget only knows the Microsoft Store version of Spotify.
+    fake-command winget '[ "$3" = 9NCBCSZSJRSB ]' "if \"%3\"==\"9NCBCSZSJRSB\" exit /b 0\r\nexit /b 1"
+    $env.PATH = [($env.PWD | path join bin)]
+    $env.ProgramFiles = ($env.PWD | path join programs)
+    $env.LOCALAPPDATA = ($env.PWD | path join local)
+    assert equal (tool-status $apps | get installed) [false true]
+
+    let chrome = ($env.LOCALAPPDATA | path join Google Chrome Application)
+    mkdir $chrome
+    touch ($chrome | path join chrome.exe)
+    assert equal (tool-status $apps | get installed) [true true]
+}
+
+@test
 def install-tools-only-warns-outside-windows [] {
     if $nu.os-info.name == windows { return }
     assert equal (install-tools) null

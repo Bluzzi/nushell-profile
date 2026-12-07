@@ -3,26 +3,74 @@
 # another Windows program shares.
 const tools = [
     [name id command];
+
+    # Development
     ['Git' Git.Git git]
     ['Nushell' Nushell.Nushell nu]
     ['Node.js LTS' OpenJS.NodeJS.LTS node]
     ['pnpm' pnpm.pnpm pnpm]
-    ['GitHub CLI' GitHub.cli gh]
     ['Visual Studio Code' Microsoft.VisualStudioCode code]
+    ['WSL (required by Docker Desktop)' Microsoft.WSL null] # Windows ships a wsl stub
     ['Docker Desktop' Docker.DockerDesktop docker]
-    ['Orca' StablyAI.Orca null]
+    ['Beekeeper Studio' beekeeper-studio.beekeeper-studio null]
+    ['Tiny RDM' TinyCraft.TinyRDM null]
+
+    # CLI
+    ['GitHub CLI' GitHub.cli gh]
     ['OpenCode CLI' Anomaly.OpenCode opencode]
     ['Claude Code CLI' Anthropic.ClaudeCode claude]
     ['Codex CLI' OpenAI.Codex codex]
+
+    # AI apps
+    ['Orca' StablyAI.Orca null]
     ['Claude desktop app (includes Claude Code)' Anthropic.Claude null]
+
+    # Work apps
+    ['Notion' Notion.Notion null]
+    ['1Password' AgileBits.1Password null]
+
+    # Apps
+    ['Google Chrome' Google.Chrome null]
+    ['Discord' Discord.Discord null]
+    ['Discord PTB' Discord.Discord.PTB null]
+    ['Spotify' Spotify.Spotify null]
+    ['OBS Studio' OBSProject.OBSStudio null]
+
+    # Sport
+    ['Zwift' Zwift.Zwift null]
 ]
 
-# Whether each tool is installed: its command is on the PATH, or winget knows the package.
+# Whether winget lists the package among the installed ones.
+def winget-knows [id: string] {
+    try {
+        (^winget list --id $id --exact --accept-source-agreements --disable-interactivity | complete).exit_code == 0
+    } catch { false }
+}
+
+# Whether an app is installed in a way its winget package does not reveal.
+def installed-otherwise [id: string] {
+    match $id {
+        # winget can mistake Chrome for its Dev channel, so look for the program.
+        'Google.Chrome' => {
+            [$env.ProgramFiles? $env.LOCALAPPDATA?] | compact | any {|root|
+                $root | path join Google Chrome Application chrome.exe | path exists
+            }
+        }
+        # The Microsoft Store version of Spotify has its own id.
+        'Spotify.Spotify' => (winget-knows 9NCBCSZSJRSB)
+        _ => false
+    }
+}
+
+# Whether each tool is installed: its command is on the PATH, winget knows the
+# package, or it was installed another way.
 export def tool-status [tools: table] {
     $tools | par-each --keep-order {|tool|
-        let installed = ($tool.command != null and (which $tool.command | is-not-empty)) or (try {
-            (^winget list --id $tool.id --exact --accept-source-agreements --disable-interactivity | complete).exit_code == 0
-        } catch { false })
+        let installed = (
+            ($tool.command != null and (which $tool.command | is-not-empty))
+            or (winget-knows $tool.id)
+            or (installed-otherwise $tool.id)
+        )
         $tool | insert installed $installed
     }
 }
@@ -38,7 +86,7 @@ def install [tool: record] {
     }
 }
 
-# Choose which missing development tools to install with winget (Windows only).
+# Choose which missing tools and apps to install with winget (Windows only).
 # Node.js comes in its LTS version, the other tools in their latest version.
 # Tools already installed are left as they are.
 export def main [
