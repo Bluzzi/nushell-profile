@@ -8,6 +8,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 🌿 Git status in the prompt: branch, sync state and pending changes.
 - 💡 Tab completion for Git, GitHub CLI, Pnpm, Docker and winget.
 - ⌨️ Windows-style editing shortcuts.
+- 📊 See the GitHub Actions minutes, storage and cost of the current repository, and how much of your plan's free usage is left, with `gh-actions-usage`.
 - 🔄 Update Nushell and the profile with `update-profile`.
 - 📖 Discover all the available commands with `my-commands`.
 
