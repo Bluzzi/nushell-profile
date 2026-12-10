@@ -1,6 +1,7 @@
 use commands/all-text-content.nu [main]
 use commands/colors.nu [main]
 use commands/copy-to-clipboard.nu [main]
+use commands/gh-actions-usage.nu [main]
 use commands/git-clean-branches.nu [main]
 use commands/install-tools.nu [main]
 use commands/lan-ip.nu [main]
