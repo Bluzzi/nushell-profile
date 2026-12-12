@@ -56,7 +56,7 @@ Then open a new terminal and run `nu`.
 - Later, `update-profile` updates both Nushell and the profile.
 
 > [!TIP]
-> Some software can only open PowerShell. Run `redirect-powershell` to make interactive PowerShell sessions open Nushell instead: it adds a few lines to the profile of each installed PowerShell (`pwsh` and Windows PowerShell). Scripts and commands run through PowerShell are not affected, and `redirect-powershell --remove` undoes it.
+> Some software can only open PowerShell. Run `redirect-powershell` to make interactive PowerShell 7 (`pwsh`) sessions open Nushell instead: it adds a few lines to its profile. Windows PowerShell stays as it is, scripts and commands run through PowerShell are not affected, and `redirect-powershell --remove` undoes it.
 
 ## Development
 
