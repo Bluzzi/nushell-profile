@@ -35,6 +35,7 @@ const tools = [
     ['Discord PTB' Discord.Discord.PTB null]
     ['Spotify' Spotify.Spotify null]
     ['OBS Studio' OBSProject.OBSStudio null]
+    ['LocalSend' LocalSend.LocalSend null]
 
     # Sport
     ['Zwift' Zwift.Zwift null]
