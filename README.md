@@ -9,6 +9,7 @@ A native Nushell profile for Windows, macOS and Linux. Experimental replacement 
 - 💡 Tab completion for Git, GitHub CLI, Pnpm, Docker and winget.
 - ⌨️ Windows-style editing shortcuts.
 - 📊 See the GitHub Actions minutes, storage and cost of the current repository, and how much of your plan's free usage is left, with `gh-actions-usage`.
+- ⚙️ Shared Git settings ([`git/config`](git/config)), such as stashing local changes during a pull, merge or rebase: run `install-git-config` once per machine.
 - 🔄 Update Nushell and the profile with `update-profile`.
 - 📖 Discover all the available commands with `my-commands`.
 

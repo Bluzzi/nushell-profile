@@ -1,0 +1,9 @@
+# Git settings shared by every machine. install-git-config includes this file from
+# the global Git configuration, so editing it changes them everywhere after update-profile.
+
+[merge]
+	# Stash local changes before a merge or a pull, and reapply them after.
+	autoStash = true
+[rebase]
+	# Stash local changes before a rebase or a pull --rebase, and reapply them after.
+	autoStash = true

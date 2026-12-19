@@ -9,6 +9,7 @@
 | `modules/<name>.nu` | Logic the settings call (prompt, completers). Never imported into the shell. |
 | `settings/<area>.nu` | One area of `$env.config` (banner, completions, history, keybindings, prompt), sourced by `config.nu`. |
 | `vendor/` | Third-party files, kept unmodified. `vendor/README.md` records their source and commit. |
+| `git/config` | Git settings shared by every machine, included from the global Git configuration by `install-git-config`. |
 | `install/` | One-command installers: `install.sh` (macOS and Linux) and `install.ps1` (Windows) install Git and Nushell if missing, then run `install.nu`, which puts the profile in the configuration directory. |
 | `<file>.test.nu` | Tests of `<file>.nu`, next to it. |
 | `tests/` | The test runner, helpers shared by test files, and `check-install.nu`. |
